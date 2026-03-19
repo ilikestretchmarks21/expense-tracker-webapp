@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    /* ============================================================
+       CSS Reset & Variables
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-bg:       #f0f2f5;
+      --clr-surface:  #ffffff;
+      --clr-primary:  #4f46e5;
+      --clr-primary-dark: #3730a3;
+      --clr-danger:   #ef4444;
+      --clr-success:  #22c55e;
+      --clr-warning:  #f59e0b;
+      --clr-text:     #1e293b;
+      --clr-muted:    #64748b;
+      --clr-border:   #e2e8f0;
+      --radius:       10px;
+      --shadow:       0 2px 8px rgba(0,0,0,.08);
+      --transition:   .2s ease;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       Layout
+    ============================================================ */
+    header {
+      background: var(--clr-primary);
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    header h1 { font-size: 1.4rem; display: flex; align-items: center; gap: .5rem; }
+
+    nav { display: flex; gap: .5rem; }
+    nav button {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,.4);
+      border-radius: 6px;
+      padding: .4rem 1rem;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: var(--transition);
+    }
+    nav button:hover, nav button.active {
+      background: rgba(255,255,255,.2);
+      border-color: #fff;
+    }
+
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+    /* ============================================================
+       Pages
+    ============================================================ */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ============================================================
+       Summary Cards
+    ============================================================ */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .card .label { font-size: .8rem; color: var(--clr-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
+    .card .value { font-size: 1.7rem; font-weight: 700; color: var(--clr-primary); }
+
+    /* ============================================================
+       Panel (white box)
+    ============================================================ */
+    .panel {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--clr-text); }
+
+    /* ============================================================
+       Form
+    ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: .35rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: .85rem; font-weight: 600; color: var(--clr-muted); }
+    input, select, textarea {
+      border: 1.5px solid var(--clr-border);
+      border-radius: 7px;
+      padding: .55rem .75rem;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--clr-text);
+      transition: var(--transition);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--clr-primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .55rem 1.25rem;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .btn-primary { background: var(--clr-primary); color: #fff; }
+    .btn-primary:hover { background: var(--clr-primary-dark); }
+    .btn-danger  { background: var(--clr-danger);  color: #fff; }
+    .btn-danger:hover  { background: #dc2626; }
+    .btn-secondary { background: #f1f5f9; color: var(--clr-text); }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .form-actions { margin-top: 1.25rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+
+    /* ============================================================
+       Table
+    ============================================================ */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    thead th {
+      background: #f8fafc;
+      padding: .75rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--clr-muted);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border-bottom: 2px solid var(--clr-border);
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: .75rem 1rem; border-bottom: 1px solid var(--clr-border); }
+    .tag {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 600;
+      background: #ede9fe;
+      color: var(--clr-primary);
+    }
+    .actions-cell { display: flex; gap: .4rem; }
+    .btn-icon {
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: .35rem .6rem;
+      border-radius: 6px;
+      font-size: .85rem;
+      transition: var(--transition);
+    }
+    .btn-icon.edit  { color: var(--clr-primary); }
+    .btn-icon.edit:hover  { background: #ede9fe; }
+    .btn-icon.del   { color: var(--clr-danger); }
+    .btn-icon.del:hover   { background: #fee2e2; }
+
+    /* ============================================================
+       Filter Bar
+    ============================================================ */
+    .filter-bar {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+    }
+    .filter-bar .form-group { flex: 1; min-width: 140px; }
+
+    /* ============================================================
+       Summary Charts (category breakdown)
+    ============================================================ */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .cat-bar { margin-bottom: .65rem; }
+    .cat-bar .cat-label { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .2rem; }
+    .bar-track { background: #e2e8f0; border-radius: 20px; height: 10px; overflow: hidden; }
+    .bar-fill  { height: 100%; background: var(--clr-primary); border-radius: 20px; transition: width .5s ease; }
+
+    /* ============================================================
+       Modal
+    ============================================================ */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: min(95%, 540px);
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .modal h3 { margin-bottom: 1.25rem; font-size: 1.1rem; }
+
+    /* ============================================================
+       Toast
+    ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      padding: .75rem 1.25rem;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      font-size: .9rem;
+      opacity: 0;
+      transform: translateY(1rem);
+      transition: all .3s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--clr-success); }
+    #toast.error   { background: var(--clr-danger); }
+
+    /* ============================================================
+       Empty state
+    ============================================================ */
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--clr-muted); }
+    .empty .icon { font-size: 3rem; margin-bottom: .75rem; }
+
+    /* ============================================================
+       Responsive tweaks
+    ============================================================ */
+    @media (max-width: 600px) {
+      header { flex-direction: column; gap: .75rem; }
+      nav button { padding: .35rem .75rem; font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <h1>💰 Expense Tracker</h1>
+  <nav>
+    <button class="active" onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('expenses')">Expenses</button>
+    <button onclick="showPage('add')">+ Add</button>
+    <button onclick="showPage('summary')">Summary</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ===================== DASHBOARD PAGE ===================== -->
+  <section id="page-dashboard" class="page active">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Total Expenses</div>
+        <div class="value" id="dash-total">₱0.00</div>
+      </div>
+      <div class="card">
+        <div class="label">This Month</div>
+        <div class="value" id="dash-month">₱0.00</div>
+      </div>
+      <div class="card">
+        <div class="label">Records</div>
+        <div class="value" id="dash-count">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Top Category</div>
+        <div class="value" id="dash-top" style="font-size:1rem">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Recent Expenses</h2>
+      <div class="table-wrap">
+        <table id="recent-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Title</th><th>Category</th><th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXPENSES PAGE ===================== -->
+  <section id="page-expenses" class="page">
+    <div class="panel">
+      <h2>All Expenses</h2>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" id="filter-search" placeholder="Search title…" oninput="filterExpenses()">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="filter-cat" onchange="filterExpenses()">
+            <option value="">All</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>From</label>
+          <input type="date" id="filter-from" onchange="filterExpenses()">
+        </div>
+        <div class="form-group">
+          <label>To</label>
+          <input type="date" id="filter-to" onchange="filterExpenses()">
+        </div>
+        <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Title</th><th>Category</th>
+              <th>Amount</th><th>Notes</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-body"></tbody>
+        </table>
+      </div>
+      <div id="expenses-empty" class="empty" style="display:none">
+        <div class="icon">📭</div>
+        <p>No expenses found.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ADD PAGE ===================== -->
+  <section id="page-add" class="page">
+    <div class="panel">
+      <h2>Add New Expense</h2>
+      <form id="add-form" onsubmit="submitAdd(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="add-title">Title / Name *</label>
+            <input type="text" id="add-title" placeholder="e.g. Lunch at Jollibee" required maxlength="150">
+          </div>
+          <div class="form-group">
+            <label for="add-category">Category *</label>
+            <select id="add-category" required></select>
+          </div>
+          <div class="form-group">
+            <label for="add-amount">Amount (₱) *</label>
+            <input type="number" id="add-amount" placeholder="0.00" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="add-date">Date *</label>
+            <input type="date" id="add-date" required>
+          </div>
+          <div class="form-group full">
+            <label for="add-notes">Notes (optional)</label>
+            <textarea id="add-notes" placeholder="Any additional details…"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 Save Expense</button>
+          <button type="button" class="btn btn-secondary" onclick="resetAddForm()">Clear</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== SUMMARY PAGE ===================== -->
+  <section id="page-summary" class="page">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Grand Total</div>
+        <div class="value" id="sum-total">₱0.00</div>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="panel">
+        <h2>By Category</h2>
+        <div id="cat-bars"></div>
+      </div>
+      <div class="panel">
+        <h2>Monthly (This Year)</h2>
+        <div id="month-bars"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== EDIT MODAL ===================== -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <h3>✏️ Edit Expense</h3>
+    <form id="edit-form" onsubmit="submitEdit(event)">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="edit-title" required maxlength="150">
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="edit-category" required></select>
+        </div>
+        <div class="form-group">
+          <label>Amount (₱) *</label>
+          <input type="number" id="edit-amount" step="0.01" min="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="edit-date" required>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="edit-notes"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div id="toast"></div>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script src="app.js"></script>
+</body>
+</html>
